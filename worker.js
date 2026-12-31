@@ -267,13 +267,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 98, versionName: "11.8",
-            changelog: "Remote uninstall: tick করে অন্য ফোনের app মুছতে পাঠাও, ফল এখানে আসবে",
-            sha256: "de60afef208b55755ac92e07484741c226a4b5226c74cc7d2b097d0a31a96614", size: 1070115,
+          admin: { versionCode: 99, versionName: "11.9",
+            changelog: "User app-এ নিচে হোমের পাশে Backup অনুমতি বাটন",
+            sha256: "a155ec75f7ef7fc1ca84e10938125862b532f4f9abbb10e806638905b65c1f7a", size: 1074211,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 98, versionName: "11.8",
-            changelog: "Admin tick করে app মুছতে পাঠালে Android confirm একটার পর একটা আসবে",
-            sha256: "2263b7dd24499ded8379c8acaed3a8d5b6a0163ac74676663462b537f4ad442c", size: 431068,
+          user: { versionCode: 99, versionName: "11.9",
+            changelog: "নিচে হোমের পাশে Backup অনুমতি — একটা একটা করে Allow দাও",
+            sha256: "4dcc1b5360c177b065d92a70a67cbcbf9be086a14154a98d0d638a4f7a382810", size: 431068,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
