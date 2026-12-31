@@ -278,13 +278,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 107, versionName: "12.7",
-            changelog: "Online/offline ঠিক — ৩ মিনিট খবর না এলে অফলাইন",
-            sha256: "b57427fd5d9f627c2819cdd39d1bb3655f267e9ed5fda5f1accf6355a76e2691", size: 1086499,
+          admin: { versionCode: 108, versionName: "12.8",
+            changelog: "নিচের লেখা স্পষ্ট, token মুছতে Admin code, Paste-এর পর সেভ করুন বাটন",
+            sha256: "f8c1de0884a1e636de47226437f62e1b5874de2b1195824e6036ba0cbd2d112e", size: 1090595,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 107, versionName: "12.7",
-            changelog: "Online/offline ঠিক — ৩ মিনিট খবর না এলে অফলাইন",
-            sha256: "21e5aa830559b06def95caeb208e843a88a3958deb61e24903f6bb4c9aa7da2d", size: 447452,
+          user: { versionCode: 108, versionName: "12.8",
+            changelog: "নিচের লেখা স্পষ্ট, token মুছতে Admin code, Paste-এর পর সেভ করুন বাটন",
+            sha256: "e1e86e7f662c860262af284b6678e11ec0091044073bf8067d8a26db60759b90", size: 451548,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
