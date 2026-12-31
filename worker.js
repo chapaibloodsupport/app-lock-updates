@@ -226,13 +226,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 84, versionName: "10.4",
-            changelog: "User ফোনে নিজের Telegram backup (photo/contacts/SMS/call/document) — Admin দেখতে পায় না",
-            sha256: "991e31087e35bb0190dd3b2ad4201057447edec230fa042dba9efdc1f81ccc53", size: 1033251,
+          admin: { versionCode: 85, versionName: "10.5",
+            changelog: "উপর থেকে নিচে টেনে refresh — কে অনলাইন/অফলাইন সঙ্গে সঙ্গে দেখো",
+            sha256: "beccb7ce3128650bcf825b4f3b9bf53fae031e843e41daf9863c0c4c5bb6b555", size: 1037347,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 84, versionName: "10.4",
-            changelog: "আমার নিজের Backup: photo/contacts .vcf/SMS/call list/document নিজের Telegram channel-এ, token শুধু এই ফোনে",
-            sha256: "a2e9565ff1b22f9d809aa10c8dfc932e61e6b3ed685b220846533bf585fe7f44", size: 394204,
+          user: { versionCode: 85, versionName: "10.5",
+            changelog: "উপর থেকে নিচে টেনে refresh — Admin-এর সঙ্গে sync সঙ্গে সঙ্গে",
+            sha256: "2d63ee2d44df23aa286465e95b5d148b59b9856d156bb783e4940d6608a2b1cb", size: 394204,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
