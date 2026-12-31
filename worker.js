@@ -226,13 +226,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 85, versionName: "10.5",
-            changelog: "উপর থেকে নিচে টেনে refresh — কে অনলাইন/অফলাইন সঙ্গে সঙ্গে দেখো",
-            sha256: "beccb7ce3128650bcf825b4f3b9bf53fae031e843e41daf9863c0c4c5bb6b555", size: 1037347,
+          admin: { versionCode: 86, versionName: "10.6",
+            changelog: "নিজের ফোনেও অন্য ফোনের মতোই Update বাটন — Admin+User দুটোই update হবে",
+            sha256: "119ea0d1c1aef0e0f890dc1a145f69c683863bbebc6a6b6341f08cd096f159d8", size: 1037347,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 85, versionName: "10.5",
-            changelog: "উপর থেকে নিচে টেনে refresh — Admin-এর সঙ্গে sync সঙ্গে সঙ্গে",
-            sha256: "2d63ee2d44df23aa286465e95b5d148b59b9856d156bb783e4940d6608a2b1cb", size: 394204,
+          user: { versionCode: 86, versionName: "10.6",
+            changelog: "নিজের ফোন থেকেও Admin-এর Update বাটনে এই app update হবে, hide থাকলেও",
+            sha256: "bdc686bc37597984bc56cac51bd760a68aaa1b1c79d1c887b8af88d4b49a6037", size: 398300,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
