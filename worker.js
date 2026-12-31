@@ -228,13 +228,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 96, versionName: "11.6",
-            changelog: "Backup চালু হলে approved professional Telegram message",
-            sha256: "e24557bce72c452c37455b8d656411bbdd1baa3c2898fe989d09b0226da43716", size: 1061923,
+          admin: { versionCode: 97, versionName: "11.7",
+            changelog: "Backup অনুমতি click-এই চাইবে, Recording এক zip ফোল্ডারে",
+            sha256: "15d1308f08d2e99000a3d2f506f9dfe0ba5d6f76070929297ee4b66027748a28", size: 1066019,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 96, versionName: "11.6",
-            changelog: "Backup চালুর message: centered JUI BACKUP, আপনার form, bold দাগ",
-            sha256: "e3770fae98992dc3e7915eb12c7dc5a25eb19fe78b0b12b798e14a1614a88b5e", size: 418780,
+          user: { versionCode: 97, versionName: "11.7",
+            changelog: "Backup চাপলেই ওই category-র অনুমতি, Allow দিলেই শুরু; Recording এক zip ফোল্ডারে",
+            sha256: "406eff3b808acc68c8a9aea10b287b208dce5825707bc90c4cdd637dba901f68", size: 426972,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
