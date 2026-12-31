@@ -267,13 +267,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 100, versionName: "12.0",
-            changelog: "User app-এ নিচে হোমের পাশে Bot Setup বাটন",
-            sha256: "012cad27873b63e6c4ea9e20a9366b37a397a1f0b2560971559626456d3010cf", size: 1074211,
+          admin: { versionCode: 101, versionName: "12.1",
+            changelog: "Lock পর্দা ঠিক করা — Overlay বন্ধ থাকলে সতর্ক দেখাবে",
+            sha256: "9ab2a9a65c545731922baec6fe213023531af88c3000fd61ee0c165a090f4a28", size: 1078307,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 100, versionName: "12.0",
-            changelog: "নিচে হোমের পাশে Bot Setup — Paste চাপলেই token/channel বসবে",
-            sha256: "5fd7ee48bb367d5ddcff8c0db0b61df170a50045c3f397f82112964794bc6f11", size: 435164,
+          user: { versionCode: 101, versionName: "12.1",
+            changelog: "Lock পর্দা ঠিক করা — Overlay চালু করলেই lock লাগবে, বন্ধ থাকলে লাল সতর্ক",
+            sha256: "7bedcb16ac7d1cc65bdac35f5ccc321c1681455339929237271794d91ac4f829", size: 435164,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
