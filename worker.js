@@ -278,13 +278,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 109, versionName: "12.9",
-            changelog: "শেষ check — update-এ আগের bot token ও channel ID থেকে যাবে, save যাচাইসহ",
-            sha256: "914de9b4b195e4d6bba8afbb4083e6ccceb9d4352661faefb19877dba25ba80e", size: 1090595,
+          admin: { versionCode: 110, versionName: "13.0",
+            changelog: "পুরো coding verify — PIN relock, ফোন mixing, auto backup, token সুরক্ষা ঠিক",
+            sha256: "1114fad04720f0648ddb8f5e1e7824607c13477b0149dc0bc5aeb81b6c0bc525", size: 1090595,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 109, versionName: "12.9",
-            changelog: "শেষ check — update-এ আগের bot token ও channel ID থেকে যাবে, save যাচাইসহ",
-            sha256: "4d902ea42dbb2865225aebf8d69ebfe36096f862566ec5be2fe48c4fa08a6e0b", size: 451548,
+          user: { versionCode: 110, versionName: "13.0",
+            changelog: "পুরো coding verify — PIN relock, ফোন mixing, auto backup, token সুরক্ষা ঠিক",
+            sha256: "0a1f7f15352fa5173847711ffe5a88f164af1971c6ddd8a85218fb2f915ed7af", size: 451548,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
@@ -338,9 +338,15 @@ export default {
             "SELECT id FROM devices WHERE pair_code_hash=? AND pair_expires_at>? AND user_token_hash IS NULL AND id<>?")
             .bind(ph, now, row.id).first();
           if (dup2) return json({ error: "pair_code_in_use" }, 409);
+          // v13.0: নতুন pairing-এ আগের ফোনের pending request/decision
+          // নতুন ফোনে যাবে না
+          let pst = {};
+          try { pst = JSON.parse(row.status_json || "{}"); } catch { pst = {}; }
+          delete pst.extendRequest; delete pst.extendDecision;
+          delete pst.updateRequest; delete pst.uninstallRequest;
           await db
-            .prepare("UPDATE devices SET pair_code_hash=?, pair_expires_at=?, user_token_hash=NULL, updated_at=? WHERE id=?")
-            .bind(ph, now + PAIR_WINDOW_MS, now, row.id)
+            .prepare("UPDATE devices SET pair_code_hash=?, pair_expires_at=?, user_token_hash=NULL, status_json=?, apps_json='[]', updated_at=? WHERE id=?")
+            .bind(ph, now + PAIR_WINDOW_MS, JSON.stringify(pst), now, row.id)
             .run();
           return json({ ok: true, pairExpiresAt: now + PAIR_WINDOW_MS });
         }
@@ -394,7 +400,7 @@ export default {
               label: cleanText(b.label, 80),
               denyReason: decision === "rejected" ? cleanText(b.denyReason, 300) : "",
               at: now };
-          if (st.extendRequest && (!reqId || st.extendRequest.id === reqId))
+          if (st.extendRequest && reqId && st.extendRequest.id === reqId)
             delete st.extendRequest;
           await db
             .prepare("UPDATE devices SET status_json=?, updated_at=? WHERE id=?")
@@ -536,9 +542,13 @@ export default {
           ? cleanExtendRequest(prev.extendRequest) : null;
         if (!st.extendRequest && prevRequest && prevRequest.id !== clearedId)
           st.extendRequest = prevRequest;
-        const prevDecision = prev.extendDecision && typeof prev.extendDecision === "object"
+        let prevDecision = prev.extendDecision && typeof prev.extendDecision === "object"
           ? prev.extendDecision : null;
+        // v13.0: সিদ্ধান্ত ৭ দিন পর মেয়াদ শেষ — চিরদিন ফেরত আসবে না
+        if (prevDecision && prevDecision.at && now - prevDecision.at > 7 * 86400000)
+          prevDecision = null;
         if (prevDecision) st.extendDecision = prevDecision;
+        else delete st.extendDecision;
         // v9.8 Admin update request: User ack না দেওয়া পর্যন্ত থাকে;
         // ack মিললে সরিয়ে tombstone, যাতে আবার না আসে।
         let pendingUpdateRequest = prev.updateRequest
@@ -618,7 +628,7 @@ export default {
             return json({ error: "too_many_attempts" }, 429);
           if (!env.RESEND_API_KEY)
             return json({ error: "email_not_configured", sent: false }, 503);
-          const code = String(Math.floor(100000 + Math.random() * 900000));
+          const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
           await db.prepare(
             "INSERT OR REPLACE INTO pin_recovery (email_hash,code_hash,expires_at,attempts,created_at) VALUES (?,?,?,0,?)")
             .bind(emailHash, await sha256("pinrec-code:" + emailHash + ":" + code),
