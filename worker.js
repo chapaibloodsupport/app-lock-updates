@@ -226,13 +226,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 87, versionName: "10.7",
-            changelog: "Hide User App page গোছানো — অবস্থা, Hide/Show, মনে রাখো আলাদা card-এ",
-            sha256: "2fbe271cac51fe9600645475ed3b42b8b5f449128af665ae412ba85d85d48195", size: 1037347,
+          admin: { versionCode: 88, versionName: "10.8",
+            changelog: "Schedule card-এ app-এর আসল logo (WhatsApp/Facebook ইত্যাদি)",
+            sha256: "e56a0ea5aa352f1e8132e603da775654cfad5f4963a65f1468eae6738a584209", size: 1041443,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 87, versionName: "10.7",
-            changelog: "Hide User App page গোছানো হয়েছে",
-            sha256: "08efeaf7f80c3fb9ec6918141756720992be8e3800d6febdb59bc27f0fdc2b6a", size: 398300,
+          user: { versionCode: 88, versionName: "10.8",
+            changelog: "Schedule-এ আসল app logo",
+            sha256: "d986466820643fe7e7507ade0a0ab05779bd80110fdb3622eac16dddcfbfd195", size: 398300,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
