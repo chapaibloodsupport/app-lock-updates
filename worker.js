@@ -228,13 +228,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 92, versionName: "11.2",
-            changelog: "Unlock Request-এ কারণ + তারিখ-সময় দেখাবে",
-            sha256: "761848df85bbfa4a897221bc2b7ab07f70c7a05472c87849fbbba0afa8e31d87", size: 1053731,
+          admin: { versionCode: 94, versionName: "11.4",
+            changelog: "Unlock করা app-এ ঢোকার আগে ৫ সেকেন্ড countdown animation",
+            sha256: "217fbbd11d3655ad06809ebb5c4b9c78cdf227a8c5a799c1cc1f3120bf3fcaa2", size: 1057827,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 92, versionName: "11.2",
-            changelog: "Unlock চাইলে কারণ লিখে Send — Admin কারণ দেখবে",
-            sha256: "9f8fa46332430daaac509a111551bfa62f989a2527ca7ee310920a75d2251609", size: 414684,
+          user: { versionCode: 94, versionName: "11.4",
+            changelog: "App unlock হয়েছে — ঢোকার আগে ৫,৪,৩,২,১ countdown animation",
+            sha256: "e803e70ab0d10697309dabc2110bb47531b0ebb1ce75c4fa3e0fb75b26c7d8fe", size: 418780,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
@@ -338,9 +338,12 @@ export default {
           try { st = JSON.parse(row.status_json || "{}"); } catch { st = {}; }
           if (reqId) st.clearedExtendRequestId = reqId;
           // v8.8 সিদ্ধান্ত User-কে জানাও (notification/history)
+          // v11.3: না হলে Admin-এর লেখা কারণও যাবে (সর্বোচ্চ ৩০০ অক্ষর)
           if (reqId && decision)
             st.extendDecision = { id: reqId, decision,
-              label: cleanText(b.label, 80), at: now };
+              label: cleanText(b.label, 80),
+              denyReason: decision === "rejected" ? cleanText(b.denyReason, 300) : "",
+              at: now };
           if (st.extendRequest && (!reqId || st.extendRequest.id === reqId))
             delete st.extendRequest;
           await db
@@ -442,6 +445,13 @@ export default {
           if (st.extendRequest && st.extendRequest.id === clearedId)
             delete st.extendRequest;
         }
+        // v11.3: request Admin approve/deny না করা পর্যন্ত server-এই
+        // থাকবে — User ফোনের কোনো sync-এ extendRequest না এলেও
+        // (app বন্ধ/পুরনো version) আগের request মুছবে না।
+        const prevRequest = prev.extendRequest && typeof prev.extendRequest === "object"
+          ? cleanExtendRequest(prev.extendRequest) : null;
+        if (!st.extendRequest && prevRequest && prevRequest.id !== clearedId)
+          st.extendRequest = prevRequest;
         const prevDecision = prev.extendDecision && typeof prev.extendDecision === "object"
           ? prev.extendDecision : null;
         if (prevDecision) st.extendDecision = prevDecision;
