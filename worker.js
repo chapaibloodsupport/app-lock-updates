@@ -226,13 +226,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 89, versionName: "10.9",
-            changelog: "নিজের Backup-এ আরো category + Restore/Auto",
-            sha256: "c9bf6419891d2a9e3c4c0ebf07c15b9a945bc2dd91f60027f97f8d3657e23c52", size: 1049635,
+          admin: { versionCode: 90, versionName: "11.0",
+            changelog: "Backup page নতুন professional design (User app-এ)",
+            sha256: "4cb8593e4e02db4bac854f0c4b78ebb13b4636ef994bb7245cc0e467c39fcf0c", size: 1053731,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 89, versionName: "10.9",
-            changelog: "Recording/Calendar/Apps/WhatsAppসহ নিজের Backup category, Restore, Auto",
-            sha256: "75a989a3e1c52cdceaaf10c656ad3e1185a0ba07e735d33a36662ad3038553e8", size: 410588,
+          user: { versionCode: 90, versionName: "11.0",
+            changelog: "Backup Categories নতুন design — প্রতিটা category-র আলাদা Backup বাটন",
+            sha256: "f7b8ef4bf1197055ffd74548b36d987424b54788b7720d07d8240434001b1162", size: 414684,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
