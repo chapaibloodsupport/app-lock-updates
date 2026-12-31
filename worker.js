@@ -169,6 +169,8 @@ function cleanExtendRequest(input) {
     id,
     package: pkg,
     label: cleanText(input.label, 80) || pkg,
+    // v11.2: User popup-এ লেখা unlock-এর কারণ (সর্বোচ্চ ৩০০ অক্ষর)
+    reason: cleanText(input.reason, 300),
     at: Number.isInteger(input.at) && input.at > 0 ? input.at : 0,
   };
 }
@@ -226,13 +228,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 90, versionName: "11.0",
-            changelog: "Backup page নতুন professional design (User app-এ)",
-            sha256: "4cb8593e4e02db4bac854f0c4b78ebb13b4636ef994bb7245cc0e467c39fcf0c", size: 1053731,
+          admin: { versionCode: 92, versionName: "11.2",
+            changelog: "Unlock Request-এ কারণ + তারিখ-সময় দেখাবে",
+            sha256: "761848df85bbfa4a897221bc2b7ab07f70c7a05472c87849fbbba0afa8e31d87", size: 1053731,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 90, versionName: "11.0",
-            changelog: "Backup Categories নতুন design — প্রতিটা category-র আলাদা Backup বাটন",
-            sha256: "f7b8ef4bf1197055ffd74548b36d987424b54788b7720d07d8240434001b1162", size: 414684,
+          user: { versionCode: 92, versionName: "11.2",
+            changelog: "Unlock চাইলে কারণ লিখে Send — Admin কারণ দেখবে",
+            sha256: "9f8fa46332430daaac509a111551bfa62f989a2527ca7ee310920a75d2251609", size: 414684,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
