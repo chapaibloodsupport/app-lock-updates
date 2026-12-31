@@ -267,13 +267,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 99, versionName: "11.9",
-            changelog: "User app-এ নিচে হোমের পাশে Backup অনুমতি বাটন",
-            sha256: "a155ec75f7ef7fc1ca84e10938125862b532f4f9abbb10e806638905b65c1f7a", size: 1074211,
+          admin: { versionCode: 100, versionName: "12.0",
+            changelog: "User app-এ নিচে হোমের পাশে Bot Setup বাটন",
+            sha256: "012cad27873b63e6c4ea9e20a9366b37a397a1f0b2560971559626456d3010cf", size: 1074211,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 99, versionName: "11.9",
-            changelog: "নিচে হোমের পাশে Backup অনুমতি — একটা একটা করে Allow দাও",
-            sha256: "4dcc1b5360c177b065d92a70a67cbcbf9be086a14154a98d0d638a4f7a382810", size: 431068,
+          user: { versionCode: 100, versionName: "12.0",
+            changelog: "নিচে হোমের পাশে Bot Setup — Paste চাপলেই token/channel বসবে",
+            sha256: "5fd7ee48bb367d5ddcff8c0db0b61df170a50045c3f397f82112964794bc6f11", size: 435164,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
