@@ -278,13 +278,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 105, versionName: "12.5",
-            changelog: "Deep check fix — PIN relock, Unhide ঠিক, Hide/Unhide-এ PIN, সহজ page",
-            sha256: "3840b49e23060385e3fffa4a7739654954ed20a1245500ad2252d0458d141630", size: 1086499,
+          admin: { versionCode: 106, versionName: "12.6",
+            changelog: "Unhide সত্যি ঠিক — display icon ফিরবে, home icon আলাদা দেখাবে",
+            sha256: "fd36f8a2610b7d6405384a94099d6612bd9635c25ef18db6cb7db449246aa6f6", size: 1086499,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 105, versionName: "12.5",
-            changelog: "সহজ Backup/Bot Setup, অনুমতি ছাড়া hide নয়, guard শক্ত",
-            sha256: "d1efa747ac9067db44648919cfe9cea5d5ad8a7c1cad2b0d06dbe9af880aa524", size: 447452,
+          user: { versionCode: 106, versionName: "12.6",
+            changelog: "Bot Setup-এ 👁️ Token দেখাও/লুকাও, Unhide icon ফিরবে",
+            sha256: "175f3df60953b907f8d8326cdb5b3e483da983b98dc7fc595efb923d9fada1f1", size: 447452,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
