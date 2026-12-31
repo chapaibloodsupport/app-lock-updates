@@ -134,6 +134,9 @@ function cleanStatus(input) {
     uninstallAckId: cleanText(s.uninstallAckId, 80),
     uninstallResult: cleanText(s.uninstallResult, 160),
     notification: bool(s.notification),
+    // v12.2: notification category (পুরনো app পাঠায় না -> null)
+    notifyUpdate: typeof s.notifyUpdate === "boolean" ? s.notifyUpdate : null,
+    notifyOther: typeof s.notifyOther === "boolean" ? s.notifyOther : null,
     iconHidden: bool(s.iconHidden),
     // v7.8 আজকের ব্যবহার: শুধু package + মিনিট, সর্বোচ্চ ৩০টা
     usageToday: cleanUsage(s.usageToday),
@@ -267,13 +270,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 101, versionName: "12.1",
-            changelog: "Lock পর্দা ঠিক করা — Overlay বন্ধ থাকলে সতর্ক দেখাবে",
-            sha256: "9ab2a9a65c545731922baec6fe213023531af88c3000fd61ee0c165a090f4a28", size: 1078307,
+          admin: { versionCode: 102, versionName: "12.2",
+            changelog: "ওই ফোনের notification দুই category — Update আর বাকি, Admin panel থেকে আলাদা চালু/বন্ধ",
+            sha256: "2d9d3e57322877f88b827c0bf58e8491ac532c7e13761680a9b2ea80c972a042", size: 1078307,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 101, versionName: "12.1",
-            changelog: "Lock পর্দা ঠিক করা — Overlay চালু করলেই lock লাগবে, বন্ধ থাকলে লাল সতর্ক",
-            sha256: "7bedcb16ac7d1cc65bdac35f5ccc321c1681455339929237271794d91ac4f829", size: 435164,
+          user: { versionCode: 102, versionName: "12.2",
+            changelog: "Notification দুই category — Admin যেটা বন্ধ করবে শুধু ওইটাই আসবে না, lock আগের মতোই",
+            sha256: "035d19b3905d80fa56e330a7db7e09758ddf16803f13b25136e25a760678a5ad", size: 439260,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
