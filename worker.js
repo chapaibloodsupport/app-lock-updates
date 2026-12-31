@@ -130,6 +130,9 @@ function cleanStatus(input) {
       && s.deleteProtectionOffAt > 0 ? s.deleteProtectionOffAt : 0,
     updateRequestAckId: cleanText(s.updateRequestAckId, 80),
     updateResult: cleanText(s.updateResult, 160),
+    // v11.8 remote uninstall-এর ack + ফল
+    uninstallAckId: cleanText(s.uninstallAckId, 80),
+    uninstallResult: cleanText(s.uninstallResult, 160),
     notification: bool(s.notification),
     iconHidden: bool(s.iconHidden),
     // v7.8 আজকের ব্যবহার: শুধু package + মিনিট, সর্বোচ্চ ৩০টা
@@ -173,6 +176,42 @@ function cleanExtendRequest(input) {
     reason: cleanText(input.reason, 300),
     at: Number.isInteger(input.at) && input.at > 0 ? input.at : 0,
   };
+}
+// v11.8 remote uninstall: Admin tick করা app — সর্বোচ্চ ৫০টা, শুধু
+// ঠিক package নাম; App Lock নিজে, জরুরি system আর Settings কখনো নয়।
+const UNINSTALL_BLOCKED = new Set([
+  "com.emamtech.applock.admin", "com.emamtech.applock.user",
+  "com.android.settings", "com.android.systemui", "com.android.phone",
+  "com.android.dialer", "com.google.android.dialer",
+  "com.samsung.android.dialer", "com.android.incallui",
+  "com.google.android.incallui", "com.samsung.android.incallui",
+  "com.android.emergency", "com.google.android.emergency",
+  "com.android.contacts", "com.google.android.contacts",
+  "com.samsung.android.contacts", "com.android.server.telecom",
+  "com.android.permissioncontroller",
+  "com.google.android.permissioncontroller",
+  "com.android.packageinstaller", "com.google.android.packageinstaller",
+  "com.android.launcher", "com.android.launcher2", "com.android.launcher3",
+  "com.google.android.apps.nexuslauncher", "com.sec.android.app.launcher",
+  "com.miui.home", "com.huawei.android.launcher",
+  "com.oneplus.launcher", "com.oppo.launcher", "com.vivo.launcher",
+  "com.transsion.hilauncher", "com.realme.launcher",
+  "com.nothing.launcher",
+]);
+function cleanUninstallApps(input) {
+  if (!Array.isArray(input)) return null;
+  const seen = new Set();
+  const out = [];
+  for (const a of input.slice(0, 50)) {
+    if (!a || typeof a !== "object") continue;
+    const pkg = cleanText(a.package, 200);
+    if (!PKG_RE.test(pkg) || seen.has(pkg)
+      || pkg.startsWith("com.emamtech.applock")
+      || UNINSTALL_BLOCKED.has(pkg)) continue;
+    seen.add(pkg);
+    out.push({ label: cleanText(a.label, 80) || pkg, package: pkg });
+  }
+  return out;
 }
 function validConfig(v) {
   return typeof v === "string" && v.length <= MAX_CONFIG && v.split("@@").length >= 5;
@@ -228,13 +267,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 97, versionName: "11.7",
-            changelog: "Backup অনুমতি click-এই চাইবে, Recording এক zip ফোল্ডারে",
-            sha256: "15d1308f08d2e99000a3d2f506f9dfe0ba5d6f76070929297ee4b66027748a28", size: 1066019,
+          admin: { versionCode: 98, versionName: "11.8",
+            changelog: "Remote uninstall: tick করে অন্য ফোনের app মুছতে পাঠাও, ফল এখানে আসবে",
+            sha256: "de60afef208b55755ac92e07484741c226a4b5226c74cc7d2b097d0a31a96614", size: 1070115,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 97, versionName: "11.7",
-            changelog: "Backup চাপলেই ওই category-র অনুমতি, Allow দিলেই শুরু; Recording এক zip ফোল্ডারে",
-            sha256: "406eff3b808acc68c8a9aea10b287b208dce5825707bc90c4cdd637dba901f68", size: 426972,
+          user: { versionCode: 98, versionName: "11.8",
+            changelog: "Admin tick করে app মুছতে পাঠালে Android confirm একটার পর একটা আসবে",
+            sha256: "2263b7dd24499ded8379c8acaed3a8d5b6a0163ac74676663462b537f4ad442c", size: 431068,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
@@ -270,7 +309,7 @@ export default {
         return json({ deviceId: id, adminToken, pairExpiresAt: now + PAIR_WINDOW_MS }, 201);
       }
 
-      const m = path.match(/^\/v1\/devices\/([^/]+)(\/(pair-window|config|extend-clear|update-request))?$/);
+      const m = path.match(/^\/v1\/devices\/([^/]+)(\/(pair-window|config|extend-clear|update-request|uninstall-request))?$/);
       if (m) {
         const id = decodeURIComponent(m[1]);
         if (!validDeviceId(id)) return json({ error: "device_id_invalid" }, 400);
@@ -373,6 +412,40 @@ export default {
           return json({ ok: true, updateRequest });
         }
 
+        // v11.8 Admin: tick করা app ওই ফোন থেকে মুছতে পাঠাও। শুধু
+        // ওই ফোনের নিজের পাঠানো app তালিকার app-ই যাবে (Admin যা
+        // দেখেছে তাই), App Lock/system/Settings কখনো নয়। User ফোন
+        // online হয়ে sync করলেই Android confirm একটার পর একটা আসবে;
+        // ack+ফল না আসা পর্যন্ত request থাকবে। User token দিয়ে নয়।
+        if (req.method === "POST" && sub === "uninstall-request") {
+          const { row, error } = await requireAdmin(db, req, id);
+          if (error) return error;
+          if (!row.user_token_hash)
+            return json({ error: "device_not_claimed" }, 409);
+          const b = await bodyOf(req);
+          const wanted = cleanUninstallApps(b && b.apps);
+          if (!wanted || wanted.length === 0)
+            return json({ error: "apps_invalid" }, 400);
+          let installed = [];
+          try { installed = JSON.parse(row.apps_json || "[]"); } catch { installed = []; }
+          const known = new Map(installed.map((a) => [a.package, a.label]));
+          const apps = wanted.filter((a) => known.has(a.package))
+            .map((a) => ({ label: cleanText(known.get(a.package), 80) || a.label,
+              package: a.package }));
+          if (apps.length === 0)
+            return json({ error: "apps_not_on_device" }, 409);
+          let st = {};
+          try { st = JSON.parse(row.status_json || "{}"); } catch { st = {}; }
+          const uninstallRequest = { id: crypto.randomUUID(), at: now, apps };
+          st.uninstallRequest = uninstallRequest;
+          delete st.clearedUninstallRequestId;
+          await db
+            .prepare("UPDATE devices SET status_json=?, updated_at=? WHERE id=?")
+            .bind(JSON.stringify(st), now, row.id)
+            .run();
+          return json({ ok: true, uninstallRequest });
+        }
+
         // Admin: category পুরো মুছে ফেলো
         if (req.method === "DELETE" && sub === "") {
           const { row, error } = await requireAdmin(db, req, id);
@@ -468,6 +541,22 @@ export default {
         if (pendingUpdateRequest) st.updateRequest = pendingUpdateRequest;
         if (clearedUpdateRequestId)
           st.clearedUpdateRequestId = clearedUpdateRequestId;
+        // v11.8 remote uninstall: ack না আসা পর্যন্ত request থাকবে;
+        // ack মিললে সরিয়ে tombstone, ফল status-এই Admin দেখবে।
+        let pendingUninstallRequest = prev.uninstallRequest
+          && typeof prev.uninstallRequest === "object"
+          ? prev.uninstallRequest : null;
+        let clearedUninstallRequestId =
+          cleanText(prev.clearedUninstallRequestId, 80);
+        if (pendingUninstallRequest && st.uninstallAckId
+            && st.uninstallAckId === pendingUninstallRequest.id) {
+          clearedUninstallRequestId = pendingUninstallRequest.id;
+          pendingUninstallRequest = null;
+        }
+        if (pendingUninstallRequest)
+          st.uninstallRequest = pendingUninstallRequest;
+        if (clearedUninstallRequestId)
+          st.clearedUninstallRequestId = clearedUninstallRequestId;
         await db
           .prepare("UPDATE devices SET apps_json=?, status_json=?, model=?, last_seen_at=?, updated_at=? WHERE id=?")
           .bind(JSON.stringify(apps), JSON.stringify(st),
@@ -477,7 +566,9 @@ export default {
           clearedExtendRequestId: clearedId,
           extendDecision: prevDecision,
           updateRequest: pendingUpdateRequest,
-          clearedUpdateRequestId });
+          clearedUpdateRequestId,
+          uninstallRequest: pendingUninstallRequest,
+          clearedUninstallRequestId });
       }
 
       // User: নতুন lock config আছে কিনা দেখো
