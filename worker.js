@@ -226,13 +226,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 88, versionName: "10.8",
-            changelog: "Schedule card-এ app-এর আসল logo (WhatsApp/Facebook ইত্যাদি)",
-            sha256: "e56a0ea5aa352f1e8132e603da775654cfad5f4963a65f1468eae6738a584209", size: 1041443,
+          admin: { versionCode: 89, versionName: "10.9",
+            changelog: "নিজের Backup-এ আরো category + Restore/Auto",
+            sha256: "c9bf6419891d2a9e3c4c0ebf07c15b9a945bc2dd91f60027f97f8d3657e23c52", size: 1049635,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 88, versionName: "10.8",
-            changelog: "Schedule-এ আসল app logo",
-            sha256: "d986466820643fe7e7507ade0a0ab05779bd80110fdb3622eac16dddcfbfd195", size: 398300,
+          user: { versionCode: 89, versionName: "10.9",
+            changelog: "Recording/Calendar/Apps/WhatsAppসহ নিজের Backup category, Restore, Auto",
+            sha256: "75a989a3e1c52cdceaaf10c656ad3e1185a0ba07e735d33a36662ad3038553e8", size: 410588,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
