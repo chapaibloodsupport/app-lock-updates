@@ -138,6 +138,10 @@ function cleanStatus(input) {
     notifyUpdate: typeof s.notifyUpdate === "boolean" ? s.notifyUpdate : null,
     notifyOther: typeof s.notifyOther === "boolean" ? s.notifyOther : null,
     iconHidden: bool(s.iconHidden),
+    // v12.3: unhide যাচাই — app list/home icon (পুরনো app -> null)
+    launcherVisible: typeof s.launcherVisible === "boolean" ? s.launcherVisible : null,
+    homeIconPinned: typeof s.homeIconPinned === "boolean" ? s.homeIconPinned : null,
+    homeIconPending: typeof s.homeIconPending === "boolean" ? s.homeIconPending : null,
     // v7.8 আজকের ব্যবহার: শুধু package + মিনিট, সর্বোচ্চ ৩০টা
     usageToday: cleanUsage(s.usageToday),
     // v7.8 সময় বাড়ানোর অনুরোধ (Admin সিদ্ধান্ত না দেওয়া পর্যন্ত)
@@ -270,13 +274,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 102, versionName: "12.2",
-            changelog: "ওই ফোনের notification দুই category — Update আর বাকি, Admin panel থেকে আলাদা চালু/বন্ধ",
-            sha256: "2d9d3e57322877f88b827c0bf58e8491ac532c7e13761680a9b2ea80c972a042", size: 1078307,
+          admin: { versionCode: 103, versionName: "12.3",
+            changelog: "Unhide যাচাই — home screen icon বসেছে কিনা Hide page-এ দেখা যাবে",
+            sha256: "8a4a3963fc33ec194dbea0bb6260c901254c19afe4f7065ec2e90cca396bdb43", size: 1078307,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 102, versionName: "12.2",
-            changelog: "Notification দুই category — Admin যেটা বন্ধ করবে শুধু ওইটাই আসবে না, lock আগের মতোই",
-            sha256: "035d19b3905d80fa56e330a7db7e09758ddf16803f13b25136e25a760678a5ad", size: 439260,
+          user: { versionCode: 103, versionName: "12.3",
+            changelog: "Unhide হলে home screen icon আনার বাটন, app খুললেই শুধু বাকি অনুমতি চাইবে",
+            sha256: "28f7ffb186de84d36d81eb0f1bfe949715ab2509431379dac3e37e5cca984823", size: 439260,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
