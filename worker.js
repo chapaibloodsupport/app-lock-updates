@@ -288,13 +288,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 113, versionName: "13.3",
-            changelog: "নিরাপত্তা fix: সব ভাষায় uninstall guard, shade-এ lock থাকবে, শক্ত fingerprint",
-            sha256: "840e709efc51c4f670957635aea4b10cd52a06986b9769e336fd25c4e452d9c9", size: 1094691,
+          admin: { versionCode: 115, versionName: "13.5",
+            changelog: "Android 14+ একই ফোন sync fix, সব ভাষায় uninstall guard, shade-এ lock থাকবে",
+            sha256: "0c7d741dda127c4c44bcd67101f1e155cb8666de45f8d25e87684f75540ae2d2", size: 1210221,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 113, versionName: "13.3",
-            changelog: "নিরাপত্তা fix: সব ভাষায় uninstall guard, shade-এ lock থাকবে, শক্ত fingerprint",
-            sha256: "7952d13c78e571ae9e611306b3a6813fe3cc399588522159645f1332769109bb", size: 455644,
+          user: { versionCode: 115, versionName: "13.5",
+            changelog: "Android 14+ একই ফোন sync fix, সব ভাষায় uninstall guard, shade-এ lock থাকবে",
+            sha256: "66ee6f252c6ee953edd5462ae9da0809acacacf3ae05a15e97d57b14dde4b2e5", size: 546598,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
@@ -640,7 +640,10 @@ export default {
           email_hash TEXT PRIMARY KEY, code_hash TEXT NOT NULL,
           expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
           created_at INTEGER NOT NULL)`).run();
-        const emailHash = await sha256("pinrec:" + email);
+        const installId = cleanText(b && b.installId, 80);
+        if (!/^[A-Za-z0-9-]{16,80}$/.test(installId))
+          return json({ error: "install_required" }, 400);
+        const emailHash = await sha256("pinrec:" + email + ":" + installId);
         const ip = req.headers.get("cf-connecting-ip") || "unknown";
         if (path.endsWith("/request")) {
           if (await rateLimited(db, "pinreq", ip, 5, 3600000, now))
