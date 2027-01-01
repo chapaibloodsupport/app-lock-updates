@@ -50,7 +50,7 @@ async function rateLimited(db, bucket, ip, limit, windowMs, now) {
   return false;
 }
 function validPairCode(v) {
-  return typeof v === "string" && /^\d{5}$/.test(v.trim());
+  return typeof v === "string" && /^(\d{5}|\d{8})$/.test(v.trim().replace(/[\s-]+/g, ""));
 }
 function cleanIcon(v) {
   if (typeof v !== "string") return "";
@@ -150,6 +150,7 @@ function cleanStatus(input) {
     usageToday: cleanUsage(s.usageToday),
     // v7.8 সময় বাড়ানোর অনুরোধ (Admin সিদ্ধান্ত না দেওয়া পর্যন্ত)
     extendRequest: cleanExtendRequest(s.extendRequest),
+    cancelExtendRequestId: cleanText(s.cancelExtendRequestId, 80),
     // v8.8 ফোনের আসল নাম/model/Android (Admin card auto)
     deviceName: cleanText(s.deviceName, 80),
     manufacturer: cleanText(s.manufacturer, 40),
@@ -243,11 +244,20 @@ function bearer(req) {
 async function deviceById(db, id) {
   return db.prepare("SELECT * FROM devices WHERE id = ?").bind(id).first();
 }
+// v13.3: token hash constant-time compare (timing দিয়ে অনুমান বন্ধ)
+function timingSafeEqual(a, b) {
+  const x = String(a || ""), y = String(b || "");
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++)
+    diff |= (x.charCodeAt(i % (x.length || 1)) || 0) ^ (y.charCodeAt(i % (y.length || 1)) || 0);
+  return diff === 0 && x.length === y.length && x.length > 0;
+}
 async function requireAdmin(db, req, id) {
   const row = await deviceById(db, id);
   if (!row) return { error: json({ error: "device_not_found" }, 404) };
   const tok = bearer(req);
-  if (!tok || (await sha256(tok)) !== row.admin_token_hash)
+  if (!tok || !timingSafeEqual(await sha256(tok), row.admin_token_hash))
     return { error: json({ error: "admin_token_wrong" }, 401) };
   return { row };
 }
@@ -255,7 +265,7 @@ async function requireUser(db, req, id) {
   const row = await deviceById(db, id);
   if (!row) return { error: json({ error: "device_not_found" }, 404) };
   const tok = bearer(req);
-  if (!row.user_token_hash || !tok || (await sha256(tok)) !== row.user_token_hash)
+  if (!row.user_token_hash || !tok || !timingSafeEqual(await sha256(tok), row.user_token_hash))
     return { error: json({ error: "user_token_wrong" }, 401) };
   return { row };
 }
@@ -278,13 +288,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 111, versionName: "13.1",
-            changelog: "Prayer/Focus/Daily Limit বদলাতে Admin PIN লাগবে",
-            sha256: "aec049028b329db8b623e2f22301e8c5e4dd284393ba74bcf78bd938ba666fb0", size: 1094691,
+          admin: { versionCode: 113, versionName: "13.3",
+            changelog: "নিরাপত্তা fix: সব ভাষায় uninstall guard, shade-এ lock থাকবে, শক্ত fingerprint",
+            sha256: "840e709efc51c4f670957635aea4b10cd52a06986b9769e336fd25c4e452d9c9", size: 1094691,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 111, versionName: "13.1",
-            changelog: "Prayer/Focus/Daily Limit বদলাতে Admin PIN লাগবে",
-            sha256: "47f51576dafce8d9d05616a69107d63ef18ed1ca9b28bca01578caea5953d334", size: 451548,
+          user: { versionCode: 113, versionName: "13.3",
+            changelog: "নিরাপত্তা fix: সব ভাষায় uninstall guard, shade-এ lock থাকবে, শক্ত fingerprint",
+            sha256: "7952d13c78e571ae9e611306b3a6813fe3cc399588522159645f1332769109bb", size: 455644,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
@@ -302,7 +312,7 @@ export default {
         // ৭ দিনের বেশি পুরনো unclaimed ফোন পরিষ্কার
         await db.prepare("DELETE FROM devices WHERE user_token_hash IS NULL AND created_at<?")
           .bind(now - 7 * 86400000).run();
-        const pairHash = await sha256("pair:" + b.pairCode.trim());
+        const pairHash = await sha256("pair:" + b.pairCode.trim().replace(/[\s-]+/g, ""));
         const dup = await db.prepare(
           "SELECT id FROM devices WHERE pair_code_hash=? AND pair_expires_at>? AND user_token_hash IS NULL")
           .bind(pairHash, now).first();
@@ -333,7 +343,7 @@ export default {
           if (error) return error;
           const b = await bodyOf(req);
           if (!b || !validPairCode(b.pairCode)) return json({ error: "pair_code_invalid" }, 400);
-          const ph = await sha256("pair:" + b.pairCode.trim());
+          const ph = await sha256("pair:" + b.pairCode.trim().replace(/[\s-]+/g, ""));
           const dup2 = await db.prepare(
             "SELECT id FROM devices WHERE pair_code_hash=? AND pair_expires_at>? AND user_token_hash IS NULL AND id<>?")
             .bind(ph, now, row.id).first();
@@ -491,7 +501,7 @@ export default {
         if (recent && recent.n >= 20) return json({ error: "too_many_attempts" }, 429);
         await db.prepare("INSERT INTO claim_attempts (ip_hash, at) VALUES (?,?)").bind(ipHash, now).run();
 
-        const hash = await sha256("pair:" + b.pairCode.trim());
+        const hash = await sha256("pair:" + b.pairCode.trim().replace(/[\s-]+/g, ""));
         const row = await db
           .prepare("SELECT * FROM devices WHERE pair_code_hash=? AND pair_expires_at>? AND user_token_hash IS NULL ORDER BY created_at DESC")
           .bind(hash, now)
@@ -540,8 +550,17 @@ export default {
         // (app বন্ধ/পুরনো version) আগের request মুছবে না।
         const prevRequest = prev.extendRequest && typeof prev.extendRequest === "object"
           ? cleanExtendRequest(prev.extendRequest) : null;
-        if (!st.extendRequest && prevRequest && prevRequest.id !== clearedId)
+        // v13.2: User নিজের pending request বাতিল করলে server থেকেও
+        // মুছবে + tombstone থাকবে, পুরনো sync-এ আবার ফিরবে না।
+        const cancelId = cleanText(st.cancelExtendRequestId, 80);
+        if (cancelId && ((prevRequest && prevRequest.id === cancelId)
+          || (st.extendRequest && st.extendRequest.id === cancelId))) {
+          delete st.extendRequest;
+          st.clearedExtendRequestId = cancelId;
+        } else if (!st.extendRequest && prevRequest && prevRequest.id !== clearedId) {
           st.extendRequest = prevRequest;
+        }
+        delete st.cancelExtendRequestId;
         let prevDecision = prev.extendDecision && typeof prev.extendDecision === "object"
           ? prev.extendDecision : null;
         // v13.0: সিদ্ধান্ত ৭ দিন পর মেয়াদ শেষ — চিরদিন ফেরত আসবে না
@@ -584,7 +603,7 @@ export default {
             cleanText(st.model, 80) || row.model, now, now, row.id)
           .run();
         return json({ ok: true, configVersion: row.config_version,
-          clearedExtendRequestId: clearedId,
+          clearedExtendRequestId: st.clearedExtendRequestId || clearedId,
           extendDecision: prevDecision,
           updateRequest: pendingUpdateRequest,
           clearedUpdateRequestId,
@@ -659,7 +678,7 @@ export default {
           .bind(emailHash).first();
         if (!row || row.expires_at <= now || row.attempts >= 5)
           return json({ error: "code_expired", verified: false }, 400);
-        const okCode = (await sha256("pinrec-code:" + emailHash + ":" + codeIn)) === row.code_hash;
+        const okCode = timingSafeEqual(await sha256("pinrec-code:" + emailHash + ":" + codeIn), row.code_hash);
         if (!okCode) {
           await db.prepare("UPDATE pin_recovery SET attempts=attempts+1 WHERE email_hash=?")
             .bind(emailHash).run();
