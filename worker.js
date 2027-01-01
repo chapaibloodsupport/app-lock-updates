@@ -278,13 +278,13 @@ export default {
       if (req.method === "GET" && path === "/v1/version") {
         return json({
           ok: true,
-          admin: { versionCode: 110, versionName: "13.0",
-            changelog: "পুরো coding verify — PIN relock, ফোন mixing, auto backup, token সুরক্ষা ঠিক",
-            sha256: "1114fad04720f0648ddb8f5e1e7824607c13477b0149dc0bc5aeb81b6c0bc525", size: 1090595,
+          admin: { versionCode: 111, versionName: "13.1",
+            changelog: "Prayer/Focus/Daily Limit বদলাতে Admin PIN লাগবে",
+            sha256: "aec049028b329db8b623e2f22301e8c5e4dd284393ba74bcf78bd938ba666fb0", size: 1094691,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-admin.apk" },
-          user: { versionCode: 110, versionName: "13.0",
-            changelog: "পুরো coding verify — PIN relock, ফোন mixing, auto backup, token সুরক্ষা ঠিক",
-            sha256: "0a1f7f15352fa5173847711ffe5a88f164af1971c6ddd8a85218fb2f915ed7af", size: 451548,
+          user: { versionCode: 111, versionName: "13.1",
+            changelog: "Prayer/Focus/Daily Limit বদলাতে Admin PIN লাগবে",
+            sha256: "47f51576dafce8d9d05616a69107d63ef18ed1ca9b28bca01578caea5953d334", size: 451548,
             url: "https://raw.githubusercontent.com/chapaibloodsupport/app-lock-updates/main/App-Lock-user.apk" },
         });
       }
